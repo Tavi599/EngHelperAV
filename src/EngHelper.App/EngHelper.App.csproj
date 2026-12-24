@@ -3,10 +3,19 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
+    <!-- For the tray icon and for the selection overlay, which works in screen pixels. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- DPI awareness is set in app.manifest: this is a WPF program that uses a few WinForms parts. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <AssemblyName>EngHelperAV</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+    <Resource Include="app.ico" />
     <ProjectReference Include="../EngHelper.Windows/EngHelper.Windows.csproj" />
   </ItemGroup>
 </Project>

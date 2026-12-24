@@ -33,7 +33,7 @@ jobs:
         shell: pwsh
         run: packaging/build-msix.ps1
 
-      - name: Install the package and start the app
+      - name: Install the package
         shell: pwsh
         run: |
           $certificate = New-SelfSignedCertificate -Type Custom -Subject 'CN=EngHelperAV' -KeyUsage DigitalSignature `
@@ -46,11 +46,17 @@ jobs:
           & $signtool.FullName sign /fd SHA256 /sha1 $certificate.Thumbprint out/test.msix
           if ($LASTEXITCODE) { exit 1 }
           Add-AppxPackage out/test.msix
-          $family = (Get-AppxPackage EngHelperAV).PackageFamilyName
-          Start-Process "shell:AppsFolder\$family!App"
-          Start-Sleep 10
-          $app = Get-Process EngHelperAV
-          if ($app.MainWindowTitle -ne 'EngHelperAV') { throw "The window did not open: '$($app.MainWindowTitle)'" }
+
+      - name: Translate from the screen
+        shell: pwsh
+        run: tests/smoke.ps1 -Screenshots out/screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: out/screenshots
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         with:
