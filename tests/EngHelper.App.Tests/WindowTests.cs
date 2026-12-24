@@ -24,7 +24,12 @@ public class WindowTests
     public void Saves_edits_and_repeats_words() => RunOnWindowThread(() =>
     {
         var folder = Directory.CreateTempSubdirectory("enghelper-windows").FullName;
-        new App().InitializeComponent();
+        // Not the App class: it would start the real program with the real vocabulary.
+        _ = new Application
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown,
+            Resources = new() { Source = new Uri("pack://application:,,,/EngHelperAV;component/Styles.xaml") },
+        };
         using var speech = new Speech();
         using (var store = new VocabularyStore(Path.Combine(folder, "vocabulary.db")))
         {
