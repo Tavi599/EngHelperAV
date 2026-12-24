@@ -17,11 +17,16 @@ public partial class ResultWindow : Window
     private static readonly SolidColorBrush StatusColor = new(System.Windows.Media.Color.FromRgb(0x5C, 0x5C, 0x5C));
     private static readonly SolidColorBrush ProblemColor = new(System.Windows.Media.Color.FromRgb(0xA8, 0x1C, 0x1C));
 
+    /// <summary>More words than this would hide the translation behind a long list.</summary>
+    private const int WordsAtFirst = 5;
+
     private readonly TranslationService _service;
+    private readonly PhraseBook _phraseBook = PhraseBook.Load();
     private readonly Settings _settings;
     private CancellationTokenSource _translation = new();
     private Rectangle? _selection;
     private string _translatedText = "";
+    private IReadOnlyList<WordEntry> _words = [];
 
     public ResultWindow(TranslationService service, Settings settings)
     {
@@ -78,7 +83,7 @@ public partial class ResultWindow : Window
         _selection = null;
         Clear();
         ShowStatus("Вставте або введіть англійський текст.");
-        SourcePanel.IsExpanded = true;
+        ShowEditor(true);
         Appear();
         var area = SystemParameters.WorkArea;
         Left = area.Left + (area.Width - ActualWidth) / 2;
@@ -104,9 +109,10 @@ public partial class ResultWindow : Window
     {
         _translation.Cancel();
         SourceText.Clear();
-        SourcePanel.IsExpanded = false;
-        ShowTranslation("");
-        Expressions.ItemsSource = null;
+        ShowEditor(false);
+        ShowResult(null);
+        ShowWords([]);
+        Scroller.ScrollToTop();
         _translatedText = "";
         ShowButtons();
     }
@@ -150,6 +156,9 @@ public partial class ResultWindow : Window
         _translation.Cancel();
         _translation = new CancellationTokenSource();
         _translatedText = SourceText.Text;
+        ShowResult(null);
+        ShowWords(_phraseBook.Find(text));
+        ShowButtons();
         ShowStatus("Перекладаю…");
         try
         {
@@ -163,25 +172,48 @@ public partial class ResultWindow : Window
 
     private void ShowUpdate(TranslationUpdate update)
     {
-        ShowTranslation(update.Result?.Translation ?? "");
-        Expressions.ItemsSource = update.Result?.Expressions;
+        ShowResult(update.Result);
         var status = update switch
         {
             { Waiting: true } => "Безкоштовний переклад. Чекаю на Claude…",
             { Problem: { } problem, Result: not null } => $"{problem} Показано безкоштовний переклад.",
             { Problem: { } problem } => problem,
             { FromClaude: true } => "Переклад Claude",
-            _ => "Безкоштовний переклад. Сталі вислови можуть бути перекладені дослівно.",
+            _ => "Безкоштовний переклад буває дослівним.",
         };
         ShowStatus(status, isProblem: update.Problem is not null);
         ShowButtons(canExplain: !update.FromClaude && !update.Waiting);
     }
 
-    private void ShowTranslation(string translation)
+    private void ShowResult(TranslationResult? result)
     {
-        Translation.Text = translation;
-        TranslationPanel.Visibility = translation.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Translation.Text = result?.Translation ?? "";
+        Variants.ItemsSource = result?.Variants;
+        Expressions.ItemsSource = result?.Expressions;
+        Show(TranslationPanel, result is not null);
+        Show(VariantsPanel, result?.Variants.Count > 0);
+        Show(ExpressionsPanel, result?.Expressions.Count > 0);
     }
+
+    private void ShowWords(IReadOnlyList<WordEntry> words, bool all = false)
+    {
+        _words = words;
+        // Set expressions are the hardest to guess, so they come first.
+        var sorted = words.OrderByDescending(word => word.IsExpression).ToList();
+        Words.ItemsSource = all ? sorted : sorted.Take(WordsAtFirst);
+        AllWordsButton.Content = $"Показати всі ({words.Count})";
+        Show(AllWordsButton, !all && words.Count > WordsAtFirst);
+        Show(WordsPanel, words.Count > 0);
+    }
+
+    private void ShowEditor(bool editing)
+    {
+        Show(SourceEditor, editing);
+        Show(SourceView, !editing);
+    }
+
+    private static void Show(UIElement element, bool visible) =>
+        element.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
 
     private void ShowStatus(string status, bool isProblem = false)
     {
@@ -198,10 +230,8 @@ public partial class ResultWindow : Window
 
     private void ShowButtons(bool canExplain = false)
     {
-        ExplainButton.Visibility = canExplain ? Visibility.Visible : Visibility.Collapsed;
-        RetryButton.Visibility = SourceText.Text.Trim().Length > 0 && SourceText.Text != _translatedText
-            ? Visibility.Visible
-            : Visibility.Collapsed;
+        Show(ExplainButton, canExplain);
+        RetryButton.IsEnabled = SourceText.Text.Trim().Length > 0 && SourceText.Text != _translatedText;
     }
 
     private async void OnModeClick(object sender, RoutedEventArgs e)
@@ -221,8 +251,19 @@ public partial class ResultWindow : Window
 
     private async void OnRetry(object sender, RoutedEventArgs e) => await TranslateAsync(_settings.UseClaude);
 
-    private void OnSourceChanged(object sender, TextChangedEventArgs e) =>
+    private void OnEdit(object sender, RoutedEventArgs e)
+    {
+        ShowEditor(true);
+        SourceText.Focus();
+    }
+
+    private void OnAllWords(object sender, RoutedEventArgs e) => ShowWords(_words, all: true);
+
+    private void OnSourceChanged(object sender, TextChangedEventArgs e)
+    {
+        SourceLine.Text = SourceText.Text;
         ShowButtons(ExplainButton.Visibility == Visibility.Visible);
+    }
 
     private void OnClose(object sender, ExecutedRoutedEventArgs e) => HideNow();
 

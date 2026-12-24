@@ -21,10 +21,13 @@ public sealed class ClaudeCodeTranslator(string? executable, string model = "hai
         List the idioms, phrasal verbs and other set expressions whose meaning is not clear from the separate words.
         Give each one exactly as written in the text, with its meaning in this context explained briefly in Ukrainian.
         If there are none, return an empty list.
+        For a text of up to about 15 words also give two or three other translations of the whole text: other meanings
+        it can have, or another style. Note briefly in Ukrainian when each one fits. For a longer text, or when there is
+        only one sensible translation, return an empty list.
         """;
 
     private const string Schema =
-        """{"type":"object","additionalProperties":false,"required":["translation","expressions"],"properties":{"translation":{"type":"string"},"expressions":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["phrase","meaning"],"properties":{"phrase":{"type":"string"},"meaning":{"type":"string"}}}}}}""";
+        """{"type":"object","additionalProperties":false,"required":["translation","variants","expressions"],"properties":{"translation":{"type":"string"},"variants":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["translation","note"],"properties":{"translation":{"type":"string"},"note":{"type":"string"}}}},"expressions":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["phrase","meaning"],"properties":{"phrase":{"type":"string"},"meaning":{"type":"string"}}}}}}""";
 
     public async Task<TranslationResult> TranslateAsync(string text, CancellationToken cancellationToken = default)
     {
@@ -146,7 +149,12 @@ public sealed class ClaudeCodeTranslator(string? executable, string model = "hai
                 answer.GetProperty("translation").GetString()!,
                 [.. answer.GetProperty("expressions").EnumerateArray().Select(item => new Expression(
                     item.GetProperty("phrase").GetString()!,
-                    item.GetProperty("meaning").GetString()!))]);
+                    item.GetProperty("meaning").GetString()!))])
+            {
+                Variants = [.. answer.GetProperty("variants").EnumerateArray().Select(item => new Variant(
+                    item.GetProperty("translation").GetString()!,
+                    item.GetProperty("note").GetString()!))],
+            };
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException)
         {

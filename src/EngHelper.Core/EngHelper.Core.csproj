@@ -3,6 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Dictionary/en-uk.json.gz" LogicalName="en-uk.json.gz" />
     <InternalsVisibleTo Include="EngHelper.Core.Tests" />
     <PackageReference Include="BergamotTranslatorSharp" Version="0.7.0" />
   </ItemGroup>

@@ -87,6 +87,8 @@ try {
     Save-Screen 'translation'
     if (-not $translation.Contains('Комітет відклав рішення')) { throw 'Unexpected translation' }
 
+    if (-not (Find-Part (Find-Window 'EngHelperAV: переклад') 'Words')) { throw 'No variants for the words' }
+
     # The next capture must not contain the window from the previous one, and Escape must cancel it.
     Press-Capture
     if (Find-Window 'EngHelperAV: переклад') { throw 'The previous translation is still on the screen' }

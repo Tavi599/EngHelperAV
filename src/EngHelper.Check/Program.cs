@@ -46,6 +46,7 @@ try
         await offlineModel.InstallAsync();
         return "";
     });
+    var phraseBook = PhraseBook.Load();
     using var offline = new OfflineTranslator(offlineModel);
 
     foreach (var image in images)
@@ -60,6 +61,9 @@ try
 
         await Timed("Безкоштовний переклад", async () => (await offline.TranslateAsync(text)).Translation);
 
+        await Timed("Словник", () => Task.FromResult(string.Join("\n", phraseBook.Find(text).Select(
+            entry => $"  • {entry.Text}: {string.Join("; ", entry.Meanings.Select(m => m.Translations))}"))));
+
         if (useClaude)
         {
             var claude = new ClaudeCodeTranslator(ClaudeCodeLocator.Find(), model);
@@ -67,7 +71,9 @@ try
             {
                 var result = await claude.TranslateAsync(text);
                 return string.Join("\n", [
-                    result.Translation, .. result.Expressions.Select(e => $"  • {e.Phrase}: {e.Meaning}")]);
+                    result.Translation,
+                    .. result.Variants.Select(v => $"  або: {v.Translation} ({v.Note})"),
+                    .. result.Expressions.Select(e => $"  • {e.Phrase}: {e.Meaning}")]);
             });
         }
     }

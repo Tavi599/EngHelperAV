@@ -1,0 +1,15 @@
+# English-Ukrainian dictionary data
+
+`en-uk.json.gz` is made from the npm package [@langle/en-uk](https://www.npmjs.com/package/@langle/en-uk) 2026.1223.0
+and is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), like its source.
+
+The package is derived from:
+
+- [English Wiktionary](https://en.wiktionary.org/), by its contributors, extracted by wiktextract and published by
+  [kaikki.org](https://kaikki.org/). CC BY-SA 4.0.
+- [FrequencyWords](https://github.com/hermitdave/FrequencyWords), by Hermit Dave, from the OpenSubtitles 2018 corpus.
+  CC BY-SA 4.0.
+- Meanings and an order of senses written by AI for [Langle](https://github.com/stkhat/langle).
+
+Changes: the files `dict-1.json`, `dict-2.json` and `dict-3.json` were merged, the source marks were removed and the
+result was compressed. The capitalized entries were left out.

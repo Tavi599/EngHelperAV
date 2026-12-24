@@ -10,11 +10,13 @@ public class ClaudeCodeTranslatorTests
         var result = ClaudeCodeTranslator.ParseOutput(
             """
             {"is_error":false,"result":"","structured_output":{"translation":"Вона наважилася.",
+            "variants":[{"translation":"Вона зціпила зуби.","note":"розмовне"}],
             "expressions":[{"phrase":"bit the bullet","meaning":"наважилася на неприємне"}]}}
             """);
 
         Assert.Equal("Вона наважилася.", result.Translation);
         Assert.Equal([new Expression("bit the bullet", "наважилася на неприємне")], result.Expressions);
+        Assert.Equal([new Variant("Вона зціпила зуби.", "розмовне")], result.Variants);
     }
 
     [Theory]

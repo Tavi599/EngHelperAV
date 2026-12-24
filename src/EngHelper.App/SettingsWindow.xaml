@@ -16,6 +16,9 @@
         <TextBlock x:Name="Problem" TextWrapping="Wrap" Foreground="#B3261E" Margin="0,12,0,0" Visibility="Collapsed"
                    AutomationProperties.LiveSetting="Assertive" />
 
+        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="#5C5C5C" Margin="0,16,0,0"
+                   Text="Словник: Wiktionary та Langle, ліцензія CC BY-SA 4.0. Безкоштовний переклад: модель Mozilla Firefox." />
+
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
             <Button Content="Зберегти" IsDefault="True" Click="OnSave" Padding="16,6" Margin="0,0,8,0" />
             <Button Content="Скасувати" IsCancel="True" Padding="16,6" />

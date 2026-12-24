@@ -9,6 +9,12 @@
         <Style TargetType="Button">
             <Setter Property="Padding" Value="12,5" />
         </Style>
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#0F5EA8" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
     </Window.Resources>
     <Window.InputBindings>
         <KeyBinding Key="Escape" Command="ApplicationCommands.Close" />
@@ -17,13 +23,14 @@
         <CommandBinding Command="ApplicationCommands.Close" Executed="OnClose" />
     </Window.CommandBindings>
     <DockPanel>
-        <Border DockPanel.Dock="Top" Background="#F3F3F3" Padding="12,6,6,6" MouseLeftButtonDown="OnDrag">
+        <Border DockPanel.Dock="Top" Background="#F3F3F3" Padding="16,6,6,6" MouseLeftButtonDown="OnDrag">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="✕" Command="ApplicationCommands.Close" Padding="9,3"
                         Background="Transparent" BorderThickness="0"
                         ToolTip="Закрити (Esc)" AutomationProperties.Name="Закрити" />
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <RadioButton x:Name="FreeMode" Content="Безкоштовно" Click="OnModeClick" Margin="0,0,16,0"
+                    <TextBlock Text="Перекладає:" Foreground="#5C5C5C" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <RadioButton x:Name="FreeMode" Content="безкоштовний" Click="OnModeClick" Margin="0,0,14,0"
                                  VerticalContentAlignment="Center" />
                     <RadioButton x:Name="ClaudeMode" Content="Claude" Click="OnModeClick"
                                  VerticalContentAlignment="Center" ToolTip="Витрачає ліміт підписки" />
@@ -31,45 +38,102 @@
             </DockPanel>
         </Border>
 
-        <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="12,0,12,10" FontSize="12"
-                   TextWrapping="Wrap" AutomationProperties.AutomationId="Status"
-                   AutomationProperties.LiveSetting="Polite" />
+        <Border DockPanel.Dock="Bottom" BorderBrush="#E0E0E0" BorderThickness="0,1,0,0" Padding="16,8">
+            <DockPanel>
+                <Button x:Name="ExplainButton" DockPanel.Dock="Right" Content="Пояснити з Claude" Click="OnExplain"
+                        Margin="12,0,0,0" VerticalAlignment="Center" ToolTip="Витрачає ліміт підписки" />
+                <TextBlock x:Name="Status" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
+                           AutomationProperties.AutomationId="Status" AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+        </Border>
 
-        <DockPanel DockPanel.Dock="Bottom" Margin="12,4,12,8">
-            <Button x:Name="ExplainButton" Content="Пояснити з Claude" Click="OnExplain" Margin="0,0,8,0" />
-            <Button x:Name="RetryButton" Content="Перекласти ще раз" Click="OnRetry" Visibility="Collapsed"
-                    HorizontalAlignment="Left" />
-        </DockPanel>
+        <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="16,12,16,12">
+                <StackPanel x:Name="SourceView">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Змінити" Click="OnEdit" FontSize="12" Padding="8,1"
+                                ToolTip="Виправити англійський текст" />
+                        <TextBlock Text="Англійською" Style="{StaticResource Caption}" />
+                    </DockPanel>
+                    <TextBlock x:Name="SourceLine" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="60"
+                               Foreground="#5C5C5C" Margin="0,2,0,12" />
+                </StackPanel>
 
-        <Expander x:Name="SourcePanel" DockPanel.Dock="Bottom" Header="Змінити англійський текст" Margin="10,4,12,4">
-            <TextBox x:Name="SourceText" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="160" MinHeight="60"
-                     Padding="6" Margin="0,6,0,0" VerticalScrollBarVisibility="Auto" TextChanged="OnSourceChanged"
-                     AutomationProperties.Name="Англійський текст" />
-        </Expander>
+                <StackPanel x:Name="SourceEditor" Visibility="Collapsed" Margin="0,0,0,12">
+                    <TextBlock Text="Англійською" Style="{StaticResource Caption}" />
+                    <TextBox x:Name="SourceText" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="160" MinHeight="60"
+                             Padding="6" Margin="0,4,0,8" VerticalScrollBarVisibility="Auto"
+                             TextChanged="OnSourceChanged" AutomationProperties.Name="Англійський текст" />
+                    <Button x:Name="RetryButton" Content="Перекласти" Click="OnRetry" HorizontalAlignment="Left" />
+                </StackPanel>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="12,10,12,6">
                 <Border x:Name="TranslationPanel" Background="#E8F1FB" BorderBrush="#0F5EA8" BorderThickness="4,0,0,0"
                         Padding="12,8,12,10" Visibility="Collapsed">
                     <StackPanel>
-                        <TextBlock Text="Українською" FontSize="12" FontWeight="SemiBold" Foreground="#0F5EA8" />
+                        <TextBlock Text="Українською" Style="{StaticResource Caption}" />
                         <TextBox x:Name="Translation" IsReadOnly="True" BorderThickness="0" Padding="0"
                                  Margin="-2,2,0,0" FontSize="20" Background="Transparent" TextWrapping="Wrap"
                                  AutomationProperties.AutomationId="Translation"
                                  AutomationProperties.Name="Переклад" />
                     </StackPanel>
                 </Border>
-                <ItemsControl x:Name="Expressions" Margin="0,10,0,0" Focusable="False">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                                <Run Text="{Binding Phrase, Mode=OneWay}" FontWeight="SemiBold" />
-                                <LineBreak />
-                                <Run Text="{Binding Meaning, Mode=OneWay}" />
-                            </TextBlock>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+
+                <StackPanel x:Name="VariantsPanel" Margin="0,14,0,0" Visibility="Collapsed">
+                    <TextBlock Text="Можна перекласти й так" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                    <ItemsControl x:Name="Variants" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
+                                    <Run Text="{Binding Translation, Mode=OneWay}" FontSize="16" />
+                                    <LineBreak />
+                                    <Run Text="{Binding Note, Mode=OneWay}" FontSize="12" Foreground="#5C5C5C" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel x:Name="ExpressionsPanel" Margin="0,14,0,0" Visibility="Collapsed">
+                    <TextBlock Text="Сталі вислови" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                    <ItemsControl x:Name="Expressions" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
+                                    <Run Text="{Binding Phrase, Mode=OneWay}" FontWeight="SemiBold" />
+                                    <LineBreak />
+                                    <Run Text="{Binding Meaning, Mode=OneWay}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel x:Name="WordsPanel" Margin="0,14,0,0" Visibility="Collapsed">
+                    <TextBlock Text="Варіанти для слів і висловів" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                    <ItemsControl x:Name="Words" Focusable="False" AutomationProperties.AutomationId="Words">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding BaseForm}" FontWeight="SemiBold" />
+                                    <ItemsControl ItemsSource="{Binding Meanings}" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock TextWrapping="Wrap" Margin="10,2,0,0">
+                                                    <Run Text="{Binding Translations, Mode=OneWay}" />
+                                                    <Run Text="{Binding PartOfSpeech, Mode=OneWay}" FontSize="12"
+                                                         FontStyle="Italic" Foreground="#5C5C5C" />
+                                                    <Run Text="{Binding Sense, Mode=OneWay}" FontSize="12"
+                                                         Foreground="#5C5C5C" />
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button x:Name="AllWordsButton" Click="OnAllWords" HorizontalAlignment="Left" FontSize="12" />
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </DockPanel>
