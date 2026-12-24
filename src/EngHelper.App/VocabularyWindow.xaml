@@ -44,6 +44,29 @@
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled" BorderBrush="#D0D0D0"
                              AutomationProperties.AutomationId="VocabularyWords" AutomationProperties.Name="Слова"
                              TextSearch.TextPath="Term">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent"
+                                                    BorderThickness="4,0,0,0" Padding="4,0">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Row" Property="Background" Value="#F3F3F3" />
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Row" Property="Background" Value="#D6E7F8" />
+                                                    <Setter TargetName="Row" Property="BorderBrush" Value="#0F5EA8" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Margin="4,5">
@@ -63,14 +86,11 @@
             <ScrollViewer x:Name="Details" Grid.Column="2" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"
                           Focusable="False">
                 <StackPanel Margin="8,12,16,12">
-                    <DockPanel>
-                        <Button x:Name="SayButton" DockPanel.Dock="Right" Content="🔊" Click="OnSay" Padding="8,2"
-                                VerticalAlignment="Bottom" Margin="8,0,0,12" ToolTip="Послухати вимову"
-                                AutomationProperties.Name="Послухати вимову" />
-                        <StackPanel>
-                            <Label Content="Слово або вислів" Target="{Binding ElementName=TermBox}" Padding="0,0,0,4" />
-                            <TextBox x:Name="TermBox" Padding="6" Margin="0,0,0,12" FontSize="18" TextChanged="OnEdit" />
-                        </StackPanel>
+                    <Label Content="Слово або вислів" Target="{Binding ElementName=TermBox}" Padding="0,0,0,4" />
+                    <DockPanel Margin="0,0,0,12">
+                        <Button x:Name="SayButton" DockPanel.Dock="Right" Content="🔊" Click="OnSay" Padding="10,2"
+                                Margin="8,0,0,0" ToolTip="Послухати вимову" AutomationProperties.Name="Послухати вимову" />
+                        <TextBox x:Name="TermBox" Padding="6" FontSize="18" TextChanged="OnEdit" />
                     </DockPanel>
 
                     <Label Content="Переклад, кожне значення з нового рядка"

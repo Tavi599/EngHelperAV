@@ -19,7 +19,6 @@ public partial class LessonWindow : Window
         _store = store;
         _speech = speech;
         _lesson = new Lesson(store);
-        SayButton.IsEnabled = speech.IsAvailable;
         ShowQuestion();
     }
 
@@ -53,9 +52,12 @@ public partial class LessonWindow : Window
         };
         Prompt.Text = question.Prompt;
         Hint.Text = question.Hint;
+        Show(Hint, question.Hint.Length > 0);
+        Show(SoundProblem, false);
 
         var word = question.Word;
         Term.Text = word.Term;
+        Show(Term, question.Kind != QuestionKind.Recognize);
         Meaning.Text = word.Translation;
         Definition.Text = word.Definition;
         Sentence.Text = question.Context?.Sentence ?? "";
@@ -75,6 +77,7 @@ public partial class LessonWindow : Window
         LeftText.Text = "";
         Task.Text = "";
         Prompt.Text = _lesson.Answered > 0 ? "На сьогодні все" : "Зараз повторювати нічого";
+        Show(Hint, true);
         Hint.Text = _lesson.Answered > 0
             ? $"Відповідей: {_lesson.Answered}. Правильних за 30 днів: {statistics.Remembered}%."
             : "Збережіть слова кнопкою ＋ у вікні перекладу.";
@@ -86,6 +89,8 @@ public partial class LessonWindow : Window
         Show(AnswerPanel, true);
         Show(AnswerButtons, true);
         Show(ShowButton, false);
+        // The answer has the same sentence with its translation, and the same meaning.
+        Show(Hint, false);
         // This is the most common answer, so Enter gives it.
         AnswerButtons.Children[2].Focus();
     }
@@ -153,10 +158,13 @@ public partial class LessonWindow : Window
         {
             await _speech.SayAsync(Term.Text);
         }
-        catch (Exception)
+        catch (Exception exception)
         {
             // Windows reports sound problems with many exception types. The lesson goes on without sound.
-            SayButton.IsEnabled = false;
+            SoundProblem.Text = exception is SpeechUnavailableException
+                ? exception.Message
+                : $"Не вдалося озвучити: {exception.Message}";
+            Show(SoundProblem, true);
         }
     }
 

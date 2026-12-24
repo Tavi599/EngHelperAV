@@ -6,6 +6,20 @@
         WindowStartupLocation="Manual" Background="White" Foreground="#1F1F1F" FontSize="14"
         BorderBrush="#8A8A8A" BorderThickness="1" Icon="app.ico">
     <Window.Resources>
+        <Style x:Key="SaveButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="0,1" />
+            <Setter Property="Width" Value="30" />
+            <Style.Triggers>
+                <!-- Saved: not a faded button but a clear mark. -->
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="#1E7A34" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="Caption" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -69,7 +83,7 @@
                     <StackPanel>
                         <DockPanel>
                             <Button x:Name="SaveAllButton" DockPanel.Dock="Right" Click="OnSaveRow" FontSize="12"
-                                    Padding="8,1" Content="{Binding Mark}" IsEnabled="{Binding CanSave}"
+                                    Style="{StaticResource SaveButton}" Content="{Binding Mark}" IsEnabled="{Binding CanSave}"
                                     ToolTip="{Binding Action}" ToolTipService.ShowOnDisabled="True"
                                     AutomationProperties.Name="{Binding Action}"
                                     AutomationProperties.AutomationId="SaveAll" />
@@ -104,7 +118,8 @@
                             <DataTemplate>
                                 <DockPanel>
                                     <Button DockPanel.Dock="Right" Click="OnSaveRow" Content="{Binding Mark}" IsEnabled="{Binding CanSave}"
-                                            ToolTip="{Binding Action}" ToolTipService.ShowOnDisabled="True" Padding="7,1" Margin="8,2,0,0"
+                                            ToolTip="{Binding Action}" ToolTipService.ShowOnDisabled="True" Margin="8,2,0,4"
+                                            Style="{StaticResource SaveButton}"
                                             VerticalAlignment="Top" AutomationProperties.Name="{Binding Action}" />
                                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
                                         <Run Text="{Binding Term, Mode=OneWay}" FontWeight="SemiBold" />
@@ -129,7 +144,8 @@
                                             <DataTemplate>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" Click="OnSaveRow" Content="{Binding Mark}" IsEnabled="{Binding CanSave}"
-                                                            ToolTip="{Binding Action}" ToolTipService.ShowOnDisabled="True" Padding="7,1" Margin="8,2,0,0"
+                                                            ToolTip="{Binding Action}" ToolTipService.ShowOnDisabled="True" Margin="8,2,0,4"
+                                                            Style="{StaticResource SaveButton}"
                                                             VerticalAlignment="Top" AutomationProperties.Name="{Binding Action}" />
                                                     <TextBlock TextWrapping="Wrap" Margin="10,2,0,0">
                                                         <Run Text="{Binding Translation, Mode=OneWay}" />

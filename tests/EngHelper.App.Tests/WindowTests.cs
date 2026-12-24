@@ -43,7 +43,7 @@ public class WindowTests
 
     private static void SaveFromTranslation(VocabularyStore store)
     {
-        var claude = new TranslationResult("Вона наважилася.", [new("beating around the bush", "говорити натяками")])
+        var claude = new TranslationResult("Вона наважилася.", [new("beating around the bush", "говорити натяками") { BaseForm = "beat around the bush" }])
         {
             Variants = [new("Вона нарешті зізналася.", "розмовний стиль")],
         };
@@ -75,7 +75,8 @@ public class WindowTests
         WaitFor(() => window.Translation.Text == claude.Translation);
         Save(window, "claude");
         Click(Buttons(window.Expressions).Single());
-        WaitFor(() => store.Search().Count == 2);
+        WaitFor(() => window.Status.Text.Contains("beat around the bush"));
+        Assert.Contains("говорити натяками", Assert.Single(store.Search()).Translation);
         window.HideNow();
     }
 
@@ -85,12 +86,14 @@ public class WindowTests
         var window = new VocabularyWindow(store, speech, () => { });
         window.Show();
         Pump();
+        store.Save(new("told", "дієслово", "сказала"));
+        Pump();
         Assert.Equal(3, window.Words.Items.Count);
 
-        window.Words.SelectedIndex = 0;
+        window.Words.SelectedItem = window.Words.Items.Cast<SavedWord>().Single(word => word.Id == form);
         window.DefinitionBox.Text = "Папір, який треба заповнити";
         Save(window, "vocabulary");
-        window.Words.SelectedIndex = 1;
+        window.Words.SelectedItem = window.Words.Items.Cast<SavedWord>().Single(word => word.Term == "told");
         Assert.Equal("Папір, який треба заповнити", store.Get(form)!.Definition);
         Assert.Equal(((SavedWord)window.Words.SelectedItem).Term, window.TermBox.Text);
 

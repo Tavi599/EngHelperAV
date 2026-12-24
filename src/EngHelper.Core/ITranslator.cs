@@ -18,7 +18,11 @@ public sealed record Variant(string Translation, string Note);
 
 /// <param name="Phrase">The expression as it is written in the text.</param>
 /// <param name="Meaning">What it means here, in Ukrainian.</param>
-public sealed record Expression(string Phrase, string Meaning);
+public sealed record Expression(string Phrase, string Meaning)
+{
+    /// <summary>The dictionary form: "bite the bullet" for "bit the bullet".</summary>
+    public string BaseForm { get; init; } = Phrase;
+}
 
 public enum TranslatorProblem
 {

@@ -11,11 +11,11 @@ public class ClaudeCodeTranslatorTests
             """
             {"is_error":false,"result":"","structured_output":{"translation":"Вона наважилася.",
             "variants":[{"translation":"Вона зціпила зуби.","note":"розмовне"}],
-            "expressions":[{"phrase":"bit the bullet","meaning":"наважилася на неприємне"}]}}
+            "expressions":[{"phrase":"bit the bullet","baseForm":"bite the bullet","meaning":"наважилася на неприємне"}]}}
             """);
 
         Assert.Equal("Вона наважилася.", result.Translation);
-        Assert.Equal([new Expression("bit the bullet", "наважилася на неприємне")], result.Expressions);
+        Assert.Equal([new Expression("bit the bullet", "наважилася на неприємне") { BaseForm = "bite the bullet" }], result.Expressions);
         Assert.Equal([new Variant("Вона зціпила зуби.", "розмовне")], result.Variants);
     }
 

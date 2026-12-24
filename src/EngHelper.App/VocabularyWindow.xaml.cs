@@ -25,7 +25,6 @@ public partial class VocabularyWindow : Window
         _store = store;
         _speech = speech;
         _startLesson = startLesson;
-        SayButton.IsEnabled = speech.IsAvailable;
         store.Changed += ShowWords;
         Closed += (_, _) => store.Changed -= ShowWords;
         ShowWords();
@@ -178,7 +177,9 @@ public partial class VocabularyWindow : Window
         catch (Exception exception)
         {
             // Windows reports sound problems with many exception types.
-            ShowProblem($"Не вдалося озвучити: {exception.Message}");
+            ShowProblem(exception is SpeechUnavailableException
+                ? exception.Message
+                : $"Не вдалося озвучити: {exception.Message}");
         }
     }
 

@@ -4,30 +4,25 @@ using global::Windows.Media.SpeechSynthesis;
 
 namespace EngHelper.Windows;
 
+public sealed class SpeechUnavailableException() : Exception(
+    "У Windows немає англійського голосу. Відкрийте Параметри, Час і мова, Мовлення, Додати голоси " +
+    "та виберіть English (United States).");
+
 /// <summary>Reads English aloud with a voice of Windows.</summary>
 public sealed class Speech : IDisposable
 {
     private readonly SpeechSynthesizer _synthesizer = new();
     private readonly MediaPlayer _player = new();
 
-    public Speech()
+    /// <exception cref="SpeechUnavailableException">Windows has no English voice.</exception>
+    public async Task SayAsync(string text)
     {
+        // Looked up each time, because the user may have just added one.
         var voice = SpeechSynthesizer.AllVoices
             .Where(voice => voice.Language.StartsWith("en", StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(voice => voice.Language == "en-US")
             .FirstOrDefault();
-        IsAvailable = voice is not null;
-        if (voice is not null)
-        {
-            _synthesizer.Voice = voice;
-        }
-    }
-
-    /// <summary>False when Windows has no English voice.</summary>
-    public bool IsAvailable { get; }
-
-    public async Task SayAsync(string text)
-    {
+        _synthesizer.Voice = voice ?? throw new SpeechUnavailableException();
         var stream = await _synthesizer.SynthesizeTextToStreamAsync(text);
         _player.Source = MediaSource.CreateFromStream(stream, stream.ContentType);
         _player.Play();

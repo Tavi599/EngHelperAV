@@ -183,6 +183,7 @@ public partial class ResultWindow : Window
             { Waiting: true } => "Безкоштовний переклад. Чекаю на Claude…",
             { Problem: { } problem, Result: not null } => $"{problem} Показано безкоштовний переклад.",
             { Problem: { } problem } => problem,
+            { FromClaude: true } when !_settings.UseClaude => "Цей текст переклав Claude. Наступні будуть безкоштовні.",
             { FromClaude: true } => "Переклад Claude",
             _ => "Безкоштовний переклад буває дослівним.",
         };
@@ -195,7 +196,7 @@ public partial class ResultWindow : Window
         Translation.Text = result?.Translation ?? "";
         Variants.ItemsSource = result?.Variants;
         Expressions.ItemsSource = result?.Expressions
-            .Select(item => CreateRow(item.Phrase, item.Phrase, new("вислів", item.Meaning, ""))).ToList();
+            .Select(item => CreateRow(item.BaseForm, item.Phrase, new("вислів", item.Meaning, ""))).ToList();
         Show(TranslationPanel, result is not null);
         ShowSaveAll(result);
         Show(VariantsPanel, result?.Variants.Count > 0);
