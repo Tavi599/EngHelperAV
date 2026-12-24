@@ -47,6 +47,14 @@ public class PhraseBookTests
         Assert.Empty(Book.Find("of the"));
     }
 
+    [Theory]
+    [InlineData("until the end of March", "березень")]
+    [InlineData("They march in step", "марш")]
+    [InlineData("May", "травень")]
+    [InlineData("It is the end of it", "кін")]
+    public void Chooses_the_entry_by_the_capital_letter(string text, string expected) =>
+        Assert.Contains(expected, string.Join(' ', Book.Find(text).SelectMany(e => e.Meanings).Select(m => m.Translations)));
+
     [Fact]
     public void Lists_a_repeated_word_once() => Assert.Single(Book.Find("graph, graphs"));
 

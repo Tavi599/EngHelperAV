@@ -20,7 +20,11 @@ public partial class ResultWindow : Window
     /// <summary>More words than this would hide the translation behind a long list.</summary>
     private const int WordsAtFirst = 5;
 
+    /// <summary>A text of up to this many words can itself be saved as an expression.</summary>
+    private const int LongestExpression = 8;
+
     private readonly TranslationService _service;
+    private readonly VocabularyStore _store;
     private readonly PhraseBook _phraseBook = PhraseBook.Load();
     private readonly Settings _settings;
     private CancellationTokenSource _translation = new();
@@ -28,10 +32,11 @@ public partial class ResultWindow : Window
     private string _translatedText = "";
     private IReadOnlyList<WordEntry> _words = [];
 
-    public ResultWindow(TranslationService service, Settings settings)
+    public ResultWindow(TranslationService service, VocabularyStore store, Settings settings)
     {
         InitializeComponent();
         _service = service;
+        _store = store;
         _settings = settings;
         settings.Changed += ShowMode;
         SizeChanged += (_, _) => MoveToSelection();
@@ -189,18 +194,36 @@ public partial class ResultWindow : Window
     {
         Translation.Text = result?.Translation ?? "";
         Variants.ItemsSource = result?.Variants;
-        Expressions.ItemsSource = result?.Expressions;
+        Expressions.ItemsSource = result?.Expressions
+            .Select(item => CreateRow(item.Phrase, item.Phrase, new("вислів", item.Meaning, ""))).ToList();
         Show(TranslationPanel, result is not null);
+        ShowSaveAll(result);
         Show(VariantsPanel, result?.Variants.Count > 0);
         Show(ExpressionsPanel, result?.Expressions.Count > 0);
     }
+
+    private void ShowSaveAll(TranslationResult? result)
+    {
+        var text = SourceText.Text.Trim();
+        var wordCount = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+        var canSave = result is not null && wordCount <= LongestExpression;
+        SaveAllButton.DataContext = canSave ? CreateRow(text, text, new("", result!.Translation, "")) : null;
+        Show(SaveAllButton, canSave);
+    }
+
+    private SaveRow CreateRow(string term, string written, Meaning meaning) =>
+        new(term, written, meaning, _store.HasMeaning(term, meaning.Translations));
 
     private void ShowWords(IReadOnlyList<WordEntry> words, bool all = false)
     {
         _words = words;
         // Set expressions are the hardest to guess, so they come first.
         var sorted = words.OrderByDescending(word => word.IsExpression).ToList();
-        Words.ItemsSource = all ? sorted : sorted.Take(WordsAtFirst);
+        Words.ItemsSource = sorted
+            .Take(all ? sorted.Count : WordsAtFirst)
+            .Select(word => new WordRow(
+                word.BaseForm, [.. word.Meanings.Select(meaning => CreateRow(word.BaseForm, word.Text, meaning))]))
+            .ToList();
         AllWordsButton.Content = $"Показати всі ({words.Count})";
         Show(AllWordsButton, !all && words.Count > WordsAtFirst);
         Show(WordsPanel, words.Count > 0);
@@ -248,6 +271,36 @@ public partial class ResultWindow : Window
     }
 
     private async void OnExplain(object sender, RoutedEventArgs e) => await TranslateAsync(useClaude: true);
+
+    private async void OnSaveRow(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is not SaveRow { IsSaved: false } row)
+        {
+            return;
+        }
+
+        row.IsSaved = true;
+        var sentence = Sentences.Around(_translatedText, row.Written);
+        // A word on its own is not an example of anything.
+        var (example, translation) = sentence.Equals(row.Written, StringComparison.OrdinalIgnoreCase)
+            ? ("", "")
+            : (sentence, await TranslateSentenceAsync(sentence));
+        _store.Save(new(row.Term, row.PartOfSpeech, row.Translation, row.Written, example, translation));
+        ShowStatus($"Збережено до словника: {row.Term}");
+    }
+
+    private async Task<string> TranslateSentenceAsync(string sentence)
+    {
+        if (sentence == _translatedText.Trim())
+        {
+            return Translation.Text;
+        }
+
+        var translation = "";
+        await _service.TranslateAsync(
+            sentence, useClaude: false, update => translation = update.Result?.Translation ?? "");
+        return translation;
+    }
 
     private async void OnRetry(object sender, RoutedEventArgs e) => await TranslateAsync(_settings.UseClaude);
 

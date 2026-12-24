@@ -11,5 +11,5 @@ The package is derived from:
   CC BY-SA 4.0.
 - Meanings and an order of senses written by AI for [Langle](https://github.com/stkhat/langle).
 
-Changes: the files `dict-1.json`, `dict-2.json` and `dict-3.json` were merged, the source marks were removed and the
-result was compressed. The capitalized entries were left out.
+Changes: the files were merged, the source marks and stress marks were removed and the result was compressed. Of the
+capitalized entries only those from the translation tables of Wiktionary were kept.

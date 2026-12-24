@@ -9,7 +9,7 @@ namespace EngHelper.Core;
 /// Translates with the Claude Code that the user installed and signed in to, within their subscription limits.
 /// This program never sees the sign-in.
 /// </summary>
-public sealed class ClaudeCodeTranslator(string? executable, string model = "haiku") : ITranslator
+public sealed class ClaudeCodeTranslator(string? executable, string model = "sonnet") : ITranslator
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(90);
 

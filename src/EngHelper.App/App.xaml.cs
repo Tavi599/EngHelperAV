@@ -1,8 +1,10 @@
 using System.Drawing;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Threading;
 using EngHelper.Core;
 using EngHelper.Windows;
+using Microsoft.Data.Sqlite;
 
 namespace EngHelper.App;
 
@@ -16,6 +18,11 @@ public partial class App : Application
     private OfflineTranslator _offline = null!;
     private ResultWindow _result = null!;
     private TrayIcon _tray = null!;
+    private VocabularyStore _store = null!;
+    private Speech _speech = null!;
+    private VocabularyWindow? _vocabulary;
+    private LessonWindow? _lesson;
+    private DispatcherTimer _reminder = null!;
     private WindowsOcr? _ocr;
     private bool _selecting;
 
@@ -29,20 +36,41 @@ public partial class App : Application
             return;
         }
 
+        DispatcherUnhandledException += OnUnhandledException;
+        try
+        {
+            _store = new VocabularyStore(VocabularyStore.DefaultPath);
+        }
+        catch (VocabularyException exception)
+        {
+            MessageBox.Show($"{exception.Message}\n\nФайл: {VocabularyStore.DefaultPath}", "EngHelperAV");
+            Shutdown();
+            return;
+        }
+
+        _speech = new Speech();
         var model = new OfflineModel(OfflineModel.DefaultFolder, _http);
         _offline = new OfflineTranslator(model);
         var service = new TranslationService(_offline, new ClaudeCodeTranslator(ClaudeCodeLocator.Find()));
 
-        _result = new ResultWindow(service, _settings);
+        _result = new ResultWindow(service, _store, _settings);
         _tray = new TrayIcon(_settings);
         _tray.CaptureRequested += () => Capture(_settings.UseClaude);
         _tray.TextRequested += _result.ShowForTyping;
+        _tray.LessonRequested += ShowLesson;
+        _tray.VocabularyRequested += ShowVocabulary;
         _tray.SettingsRequested += ShowSettings;
         _tray.ExitRequested += Shutdown;
 
         _hotkeys = new GlobalHotkeys();
         var problem = RegisterHotkeys();
         _tray.Notify(problem ?? $"Натисніть {_settings.Capture} і обведіть англійський текст.");
+
+        _reminder = new DispatcherTimer { Interval = TimeSpan.FromMinutes(10) };
+        _reminder.Tick += (_, _) => RemindOfWords();
+        _reminder.Start();
+        _store.Changed += ShowDue;
+        ShowDue();
 
         await WarmUpAsync();
     }
@@ -52,6 +80,8 @@ public partial class App : Application
         _tray?.Dispose();
         _hotkeys?.Dispose();
         _offline?.Dispose();
+        _speech?.Dispose();
+        _store?.Dispose();
         _http.Dispose();
         _singleInstance.Dispose();
         base.OnExit(e);
@@ -100,6 +130,71 @@ public partial class App : Application
         return taken.Count == 0
             ? null
             : $"Клавіші {string.Join(" і ", taken)} зайняті іншою програмою. Виберіть інші в налаштуваннях.";
+    }
+
+    private void ShowVocabulary()
+    {
+        if (_vocabulary is null)
+        {
+            _vocabulary = new VocabularyWindow(_store, _speech, ShowLesson);
+            _vocabulary.Closed += (_, _) => _vocabulary = null;
+            _vocabulary.Show();
+        }
+
+        BringToFront(_vocabulary);
+    }
+
+    private void ShowLesson()
+    {
+        if (_lesson is null)
+        {
+            _lesson = new LessonWindow(_store, _speech);
+            _lesson.Closed += (_, _) => _lesson = null;
+            _lesson.Show();
+        }
+
+        BringToFront(_lesson);
+    }
+
+    private static void BringToFront(Window window)
+    {
+        if (window.WindowState == WindowState.Minimized)
+        {
+            window.WindowState = WindowState.Normal;
+        }
+
+        window.Activate();
+    }
+
+    private void ShowDue() => _tray.ShowDue(_store.GetStatistics().Due);
+
+    private void RemindOfWords()
+    {
+        ShowDue();
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        if (!_settings.Remind || _settings.LastReminder == today || _lesson is not null)
+        {
+            return;
+        }
+
+        // Words saved today are still fresh, so they are no reason to interrupt.
+        var count = _store.GetDue().Count(word => word.Created.ToLocalTime().Date < DateTime.Today);
+        if (count > 0)
+        {
+            _settings.LastReminder = today;
+            _settings.Save();
+            _tray.Notify($"Час повторити слова: {count}. Натисніть, щоб почати.", ShowLesson);
+        }
+    }
+
+    /// <summary>For example, the disk is full. The program goes on, because the translation still works.</summary>
+    private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        if (e.Exception is SqliteException exception)
+        {
+            e.Handled = true;
+            MessageBox.Show($"Не вдалося записати словник: {exception.Message}", "EngHelperAV");
+        }
     }
 
     private void ShowSettings()

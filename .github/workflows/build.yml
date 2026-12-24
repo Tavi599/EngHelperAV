@@ -19,6 +19,11 @@ jobs:
       - name: Test
         run: dotnet test
 
+      - name: Test the windows
+        run: dotnet test tests/EngHelper.App.Tests
+        env:
+          ENGHELPER_SCREENSHOTS: ${{ github.workspace }}/out/screenshots
+
       - name: Recognize and translate sample screenshots
         shell: pwsh
         run: |

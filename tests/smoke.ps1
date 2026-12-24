@@ -89,6 +89,12 @@ try {
 
     if (-not (Find-Part (Find-Window 'EngHelperAV: переклад') 'Words')) { throw 'No variants for the words' }
 
+    $save = Find-Part (Find-Window 'EngHelperAV: переклад') 'Words'
+    $button = $save.FindFirst('Descendants', [System.Windows.Automation.PropertyCondition]::new(
+        $uia::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button))
+    $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Wait-For 'the word to be saved' { $button.Current.Name -eq 'Уже у словнику' } | Out-Null
+
     # The next capture must not contain the window from the previous one, and Escape must cancel it.
     Press-Capture
     if (Find-Window 'EngHelperAV: переклад') { throw 'The previous translation is still on the screen' }

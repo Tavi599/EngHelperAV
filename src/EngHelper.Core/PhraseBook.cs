@@ -87,9 +87,10 @@ public sealed partial class PhraseBook
         {
             var last = words[start + length - 1];
             var parts = words.Skip(start).Take(length).Select(word => word.Value.ToLowerInvariant()).ToArray();
-            if (FindBaseForm(parts) is { } key)
+            var written = CollapseSpaces().Replace(text[words[start].Index..(last.Index + last.Length)], " ");
+            if ((FindName(written, words.Count == length || !StartsSentence(text, words[start].Index)) ?? FindBaseForm(parts))
+                is { } key)
             {
-                var written = CollapseSpaces().Replace(text[words[start].Index..(last.Index + last.Length)], " ");
                 return (new(written, key, ToMeanings(_entries[key])), length);
             }
         }
@@ -116,11 +117,24 @@ public sealed partial class PhraseBook
         return length;
     }
 
+    /// <summary>"March" is a month, "march" is not. At the start of a sentence the capital letter says nothing.</summary>
+    private string? FindName(string written, bool capitalCounts) =>
+        char.IsUpper(written[0]) && _entries.ContainsKey(written)
+            && (capitalCounts || !_entries.ContainsKey(written.ToLowerInvariant()))
+            ? written
+            : null;
+
+    private static bool StartsSentence(string text, int index)
+    {
+        var before = text.AsSpan(0, index).TrimEnd(" \t\r\n\"“‘(");
+        return before.IsEmpty || before[^1] is '.' or '!' or '?' or ':' or '…';
+    }
+
     /// <summary>In an expression only one word usually changes its form: "gave up", "bank loans".</summary>
     private string? FindBaseForm(string[] parts)
     {
         var phrase = string.Join(' ', parts);
-        if (_entries.ContainsKey(phrase))
+        if (_entries.ContainsKey(phrase) && !IsPlainArticle(parts))
         {
             return phrase;
         }
@@ -139,6 +153,9 @@ public sealed partial class PhraseBook
 
         return null;
     }
+
+    /// <summary>"The end" has an entry for its slang meaning, but in a text it is nearly always just "end".</summary>
+    private static bool IsPlainArticle(string[] parts) => parts.Length == 2 && parts[0] is "the";
 
     private bool IsMinor(WordEntry entry) =>
         !entry.IsExpression

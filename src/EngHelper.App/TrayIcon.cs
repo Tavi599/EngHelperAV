@@ -9,8 +9,11 @@ public sealed class TrayIcon : IDisposable
     private readonly Icon _image;
     private readonly NotifyIcon _icon;
     private readonly ToolStripMenuItem _capture;
+    private readonly ToolStripMenuItem _lesson;
     private readonly ToolStripMenuItem _free;
     private readonly ToolStripMenuItem _claude;
+
+    private Action? _onNotificationClick;
 
     public TrayIcon(Settings settings)
     {
@@ -21,6 +24,7 @@ public sealed class TrayIcon : IDisposable
         }
 
         _capture = new ToolStripMenuItem("", null, (_, _) => CaptureRequested?.Invoke());
+        _lesson = new ToolStripMenuItem("Повторити слова", null, (_, _) => LessonRequested?.Invoke());
         _free = new ToolStripMenuItem("Безкоштовний переклад", null, (_, _) => SetMode(useClaude: false));
         _claude = new ToolStripMenuItem("Claude (витрачає ліміт)", null, (_, _) => SetMode(useClaude: true));
 
@@ -29,6 +33,9 @@ public sealed class TrayIcon : IDisposable
         [
             _capture,
             new ToolStripMenuItem("Перекласти свій текст…", null, (_, _) => TextRequested?.Invoke()),
+            new ToolStripSeparator(),
+            _lesson,
+            new ToolStripMenuItem("Словник…", null, (_, _) => VocabularyRequested?.Invoke()),
             new ToolStripSeparator(),
             _free,
             _claude,
@@ -46,6 +53,8 @@ public sealed class TrayIcon : IDisposable
             }
         };
 
+        _icon.BalloonTipClicked += (_, _) => _onNotificationClick?.Invoke();
+
         settings.Changed += Refresh;
         Refresh();
     }
@@ -54,11 +63,21 @@ public sealed class TrayIcon : IDisposable
 
     public event Action? TextRequested;
 
+    public event Action? LessonRequested;
+
+    public event Action? VocabularyRequested;
+
     public event Action? SettingsRequested;
 
     public event Action? ExitRequested;
 
-    public void Notify(string message) => _icon.ShowBalloonTip(5000, "EngHelperAV", message, ToolTipIcon.None);
+    public void Notify(string message, Action? onClick = null)
+    {
+        _onNotificationClick = onClick;
+        _icon.ShowBalloonTip(5000, "EngHelperAV", message, ToolTipIcon.None);
+    }
+
+    public void ShowDue(int count) => _lesson.Text = count > 0 ? $"Повторити слова ({count})" : "Повторити слова";
 
     public void Refresh()
     {

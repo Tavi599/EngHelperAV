@@ -37,6 +37,11 @@ public sealed class Settings
 
     public Hotkey CaptureWithClaude { get; set; } = new(ModifierKeys.Alt | ModifierKeys.Shift, Key.Q);
 
+    /// <summary>Once a day, when there are words to repeat.</summary>
+    public bool Remind { get; set; } = true;
+
+    public DateOnly LastReminder { get; set; }
+
     public event Action? Changed;
 
     public static Settings Load()

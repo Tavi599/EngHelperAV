@@ -1,0 +1,109 @@
+<Window x:Class="EngHelper.App.VocabularyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="EngHelperAV: словник" Width="860" Height="600" MinWidth="640" MinHeight="420" FontSize="14"
+        Background="White" Foreground="#1F1F1F" WindowStartupLocation="CenterScreen" Icon="app.ico">
+    <Window.InputBindings>
+        <KeyBinding Key="F" Modifiers="Ctrl" Command="ApplicationCommands.Find" />
+        <KeyBinding Key="S" Modifiers="Ctrl" Command="ApplicationCommands.Save" />
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="ApplicationCommands.Find" Executed="OnFind" />
+        <CommandBinding Command="ApplicationCommands.Save" Executed="OnSave" />
+    </Window.CommandBindings>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="#F3F3F3" Padding="16,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Експорт…" Click="OnExport" Padding="12,5" Margin="0,0,8,0"
+                            ToolTip="Таблиця для Excel або Anki" />
+                    <Button Content="Зробити копію…" Click="OnBackUp" Padding="12,5" Margin="0,0,8,0" />
+                    <Button Content="Відновити з копії…" Click="OnRestore" Padding="12,5" />
+                </StackPanel>
+                <Button x:Name="LessonButton" Click="OnLesson" Padding="16,5" Background="#0F5EA8" Foreground="White"
+                        BorderThickness="0" HorizontalAlignment="Left" />
+            </DockPanel>
+        </Border>
+
+        <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Padding="16,8" FontSize="12" Foreground="#5C5C5C"
+                   Background="#F3F3F3" AutomationProperties.LiveSetting="Polite" />
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" MinWidth="220" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="3*" MinWidth="300" />
+            </Grid.ColumnDefinitions>
+
+            <DockPanel Margin="16,12,8,12">
+                <Label DockPanel.Dock="Top" Content="_Пошук" Target="{Binding ElementName=SearchBox}" Padding="0,0,0,4" />
+                <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Padding="6" Margin="0,0,0,8" TextChanged="OnSearch"
+                         ToolTip="Ctrl+F" />
+                <Grid>
+                    <ListBox x:Name="Words" SelectionChanged="OnSelect" HorizontalContentAlignment="Stretch"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" BorderBrush="#D0D0D0"
+                             AutomationProperties.AutomationId="VocabularyWords" AutomationProperties.Name="Слова"
+                             TextSearch.TextPath="Term">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="4,5">
+                                    <TextBlock Text="{Binding Term}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding ShortTranslation}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock x:Name="EmptyText" Margin="16" TextWrapping="Wrap" TextAlignment="Center"
+                               VerticalAlignment="Center" Foreground="#5C5C5C" IsHitTestVisible="False" />
+                </Grid>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Width="6" Background="Transparent" ResizeBehavior="PreviousAndNext" />
+
+            <ScrollViewer x:Name="Details" Grid.Column="2" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"
+                          Focusable="False">
+                <StackPanel Margin="8,12,16,12">
+                    <DockPanel>
+                        <Button x:Name="SayButton" DockPanel.Dock="Right" Content="🔊" Click="OnSay" Padding="8,2"
+                                VerticalAlignment="Bottom" Margin="8,0,0,12" ToolTip="Послухати вимову"
+                                AutomationProperties.Name="Послухати вимову" />
+                        <StackPanel>
+                            <Label Content="Слово або вислів" Target="{Binding ElementName=TermBox}" Padding="0,0,0,4" />
+                            <TextBox x:Name="TermBox" Padding="6" Margin="0,0,0,12" FontSize="18" TextChanged="OnEdit" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Label Content="Переклад, кожне значення з нового рядка"
+                           Target="{Binding ElementName=TranslationBox}" Padding="0,0,0,4" />
+                    <TextBox x:Name="TranslationBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" Padding="6"
+                             Margin="0,0,0,12" TextChanged="OnEdit" />
+
+                    <Label Content="Моє тлумачення" Target="{Binding ElementName=DefinitionBox}" Padding="0,0,0,4" />
+                    <TextBox x:Name="DefinitionBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" Padding="6"
+                             Margin="0,0,0,12" TextChanged="OnEdit" />
+
+                    <TextBlock x:Name="Problem" TextWrapping="Wrap" Foreground="#A81C1C" Margin="0,0,0,12"
+                               Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+                    <DockPanel Margin="0,0,0,16">
+                        <Button DockPanel.Dock="Right" Content="Видалити" Click="OnDelete" Padding="12,5" />
+                        <Button x:Name="SaveButton" Content="Зберегти зміни" Command="ApplicationCommands.Save"
+                                Padding="12,5" HorizontalAlignment="Left" />
+                    </DockPanel>
+
+                    <TextBlock x:Name="Schedule" Foreground="#5C5C5C" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <TextBlock x:Name="ContextsTitle" Text="Де ви це зустріли" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <ItemsControl x:Name="Contexts" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding Sentence}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Translation}" TextWrapping="Wrap" Foreground="#5C5C5C" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -6,9 +6,6 @@
         WindowStartupLocation="Manual" Background="White" Foreground="#1F1F1F" FontSize="14"
         BorderBrush="#8A8A8A" BorderThickness="1" Icon="app.ico">
     <Window.Resources>
-        <Style TargetType="Button">
-            <Setter Property="Padding" Value="12,5" />
-        </Style>
         <Style x:Key="Caption" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -70,7 +67,14 @@
                 <Border x:Name="TranslationPanel" Background="#E8F1FB" BorderBrush="#0F5EA8" BorderThickness="4,0,0,0"
                         Padding="12,8,12,10" Visibility="Collapsed">
                     <StackPanel>
-                        <TextBlock Text="Українською" Style="{StaticResource Caption}" />
+                        <DockPanel>
+                            <Button x:Name="SaveAllButton" DockPanel.Dock="Right" Click="OnSaveRow" FontSize="12"
+                                    Padding="8,1" Content="{Binding Mark}" IsEnabled="{Binding CanSave}"
+                                    ToolTip="{Binding Action}" ToolTipService.ShowOnDisabled="True"
+                                    AutomationProperties.Name="{Binding Action}"
+                                    AutomationProperties.AutomationId="SaveAll" />
+                            <TextBlock Text="Українською" Style="{StaticResource Caption}" />
+                        </DockPanel>
                         <TextBox x:Name="Translation" IsReadOnly="True" BorderThickness="0" Padding="0"
                                  Margin="-2,2,0,0" FontSize="20" Background="Transparent" TextWrapping="Wrap"
                                  AutomationProperties.AutomationId="Translation"
@@ -98,11 +102,16 @@
                     <ItemsControl x:Name="Expressions" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                                    <Run Text="{Binding Phrase, Mode=OneWay}" FontWeight="SemiBold" />
-                                    <LineBreak />
-                                    <Run Text="{Binding Meaning, Mode=OneWay}" />
-                                </TextBlock>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Click="OnSaveRow" Content="{Binding Mark}" IsEnabled="{Binding CanSave}"
+                                            ToolTip="{Binding Action}" ToolTipService.ShowOnDisabled="True" Padding="7,1" Margin="8,2,0,0"
+                                            VerticalAlignment="Top" AutomationProperties.Name="{Binding Action}" />
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
+                                        <Run Text="{Binding Term, Mode=OneWay}" FontWeight="SemiBold" />
+                                        <LineBreak />
+                                        <Run Text="{Binding Translation, Mode=OneWay}" />
+                                    </TextBlock>
+                                </DockPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -114,17 +123,22 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Margin="0,0,0,10">
-                                    <TextBlock Text="{Binding BaseForm}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Term}" FontWeight="SemiBold" />
                                     <ItemsControl ItemsSource="{Binding Meanings}" Focusable="False">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <TextBlock TextWrapping="Wrap" Margin="10,2,0,0">
-                                                    <Run Text="{Binding Translations, Mode=OneWay}" />
-                                                    <Run Text="{Binding PartOfSpeech, Mode=OneWay}" FontSize="12"
-                                                         FontStyle="Italic" Foreground="#5C5C5C" />
-                                                    <Run Text="{Binding Sense, Mode=OneWay}" FontSize="12"
-                                                         Foreground="#5C5C5C" />
-                                                </TextBlock>
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" Click="OnSaveRow" Content="{Binding Mark}" IsEnabled="{Binding CanSave}"
+                                                            ToolTip="{Binding Action}" ToolTipService.ShowOnDisabled="True" Padding="7,1" Margin="8,2,0,0"
+                                                            VerticalAlignment="Top" AutomationProperties.Name="{Binding Action}" />
+                                                    <TextBlock TextWrapping="Wrap" Margin="10,2,0,0">
+                                                        <Run Text="{Binding Translation, Mode=OneWay}" />
+                                                        <Run Text="{Binding PartOfSpeech, Mode=OneWay}" FontSize="12"
+                                                             FontStyle="Italic" Foreground="#5C5C5C" />
+                                                        <Run Text="{Binding Sense, Mode=OneWay}" FontSize="12"
+                                                             Foreground="#5C5C5C" />
+                                                    </TextBlock>
+                                                </DockPanel>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>

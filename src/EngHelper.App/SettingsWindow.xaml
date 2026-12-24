@@ -13,6 +13,8 @@
         <Label Content="Перекласти з екрана через Claude" Target="{Binding ElementName=ClaudeBox}" Padding="0,0,0,4" />
         <TextBox x:Name="ClaudeBox" IsReadOnly="True" Padding="6" PreviewKeyDown="OnHotkey" />
 
+        <CheckBox x:Name="RemindBox" Content="Раз на день нагадувати про повторення слів" Margin="0,16,0,0" />
+
         <TextBlock x:Name="Problem" TextWrapping="Wrap" Foreground="#B3261E" Margin="0,12,0,0" Visibility="Collapsed"
                    AutomationProperties.LiveSetting="Assertive" />
 

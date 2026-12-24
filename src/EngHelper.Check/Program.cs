@@ -1,5 +1,5 @@
 // Runs the whole chain on image files and prints what came out and how long each step took:
-//   EngHelper.Check [--claude] [--model haiku] image.png ...
+//   EngHelper.Check [--claude] [--model sonnet] image.png ...
 // Claude is used only with --claude, because it spends the subscription limit.
 
 using System.Diagnostics;
@@ -11,7 +11,7 @@ Console.OutputEncoding = Encoding.UTF8;
 
 var images = new List<string>();
 var useClaude = false;
-var model = "haiku";
+var model = "sonnet";
 for (var i = 0; i < args.Length; i++)
 {
     switch (args[i])
@@ -30,7 +30,7 @@ for (var i = 0; i < args.Length; i++)
 
 if (images.Count == 0)
 {
-    Console.Error.WriteLine("Використання: EngHelper.Check [--claude] [--model haiku] знімок.png ...");
+    Console.Error.WriteLine("Використання: EngHelper.Check [--claude] [--model sonnet] знімок.png ...");
     return 2;
 }
 

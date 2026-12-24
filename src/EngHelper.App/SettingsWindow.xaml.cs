@@ -19,6 +19,7 @@ public partial class SettingsWindow : Window
         _register = register;
         _capture = settings.Capture;
         _claude = settings.CaptureWithClaude;
+        RemindBox.IsChecked = settings.Remind;
         ShowHotkeys();
     }
 
@@ -68,6 +69,7 @@ public partial class SettingsWindow : Window
             return;
         }
 
+        _settings.Remind = RemindBox.IsChecked == true;
         _settings.Save();
         Close();
     }
