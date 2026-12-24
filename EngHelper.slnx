@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EngHelper.App/EngHelper.App.csproj" />
+    <Project Path="src/EngHelper.Check/EngHelper.Check.csproj" />
+    <Project Path="src/EngHelper.Core/EngHelper.Core.csproj" />
+    <Project Path="src/EngHelper.Windows/EngHelper.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EngHelper.Core.Tests/EngHelper.Core.Tests.csproj" />
+  </Folder>
+</Solution>

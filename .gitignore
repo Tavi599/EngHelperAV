@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+out/
+*.msix
+*.pfx
+*.cer
+*.db
+*.sqlite
+.env
