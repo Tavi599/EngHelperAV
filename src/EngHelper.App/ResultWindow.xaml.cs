@@ -14,6 +14,9 @@ public partial class ResultWindow : Window
 {
     private const uint KeepSizeOrderAndFocus = 0x0001 | 0x0004 | 0x0010;
 
+    private static readonly SolidColorBrush StatusColor = new(System.Windows.Media.Color.FromRgb(0x5C, 0x5C, 0x5C));
+    private static readonly SolidColorBrush ProblemColor = new(System.Windows.Media.Color.FromRgb(0xA8, 0x1C, 0x1C));
+
     private readonly TranslationService _service;
     private readonly Settings _settings;
     private CancellationTokenSource _translation = new();
@@ -47,14 +50,14 @@ public partial class ResultWindow : Window
     {
         _selection = selection;
         Clear();
-        Status.Text = "Розпізнаю текст…";
+        ShowStatus("Розпізнаю текст…");
         Appear();
     }
 
     public void ShowProblem(string message)
     {
         Clear();
-        Status.Text = message;
+        ShowStatus(message, isProblem: true);
         Appear();
     }
 
@@ -63,7 +66,7 @@ public partial class ResultWindow : Window
         SourceText.Text = text;
         if (text.Length == 0)
         {
-            Status.Text = "Тут не знайдено англійського тексту. Спробуйте обвести трохи ширше.";
+            ShowStatus("Тут не знайдено англійського тексту. Спробуйте обвести трохи ширше.", isProblem: true);
             return;
         }
 
@@ -74,7 +77,7 @@ public partial class ResultWindow : Window
     {
         _selection = null;
         Clear();
-        Status.Text = "Вставте або введіть англійський текст.";
+        ShowStatus("Вставте або введіть англійський текст.");
         SourcePanel.IsExpanded = true;
         Appear();
         var area = SystemParameters.WorkArea;
@@ -102,7 +105,7 @@ public partial class ResultWindow : Window
         _translation.Cancel();
         SourceText.Clear();
         SourcePanel.IsExpanded = false;
-        Translation.Clear();
+        ShowTranslation("");
         Expressions.ItemsSource = null;
         _translatedText = "";
         ShowButtons();
@@ -147,7 +150,7 @@ public partial class ResultWindow : Window
         _translation.Cancel();
         _translation = new CancellationTokenSource();
         _translatedText = SourceText.Text;
-        Status.Text = "Перекладаю…";
+        ShowStatus("Перекладаю…");
         try
         {
             await _service.TranslateAsync(text, useClaude, ShowUpdate, _translation.Token);
@@ -160,9 +163,9 @@ public partial class ResultWindow : Window
 
     private void ShowUpdate(TranslationUpdate update)
     {
-        Translation.Text = update.Result?.Translation ?? "";
+        ShowTranslation(update.Result?.Translation ?? "");
         Expressions.ItemsSource = update.Result?.Expressions;
-        Status.Text = update switch
+        var status = update switch
         {
             { Waiting: true } => "Безкоштовний переклад. Чекаю на Claude…",
             { Problem: { } problem, Result: not null } => $"{problem} Показано безкоштовний переклад.",
@@ -170,7 +173,21 @@ public partial class ResultWindow : Window
             { FromClaude: true } => "Переклад Claude",
             _ => "Безкоштовний переклад. Сталі вислови можуть бути перекладені дослівно.",
         };
+        ShowStatus(status, isProblem: update.Problem is not null);
         ShowButtons(canExplain: !update.FromClaude && !update.Waiting);
+    }
+
+    private void ShowTranslation(string translation)
+    {
+        Translation.Text = translation;
+        TranslationPanel.Visibility = translation.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ShowStatus(string status, bool isProblem = false)
+    {
+        Status.Text = status;
+        Status.FontSize = isProblem ? 14 : 12;
+        Status.Foreground = isProblem ? ProblemColor : StatusColor;
     }
 
     private void ShowMode()

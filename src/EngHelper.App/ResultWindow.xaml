@@ -31,7 +31,7 @@
             </DockPanel>
         </Border>
 
-        <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="12,0,12,10" FontSize="12" Foreground="#5C5C5C"
+        <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="12,0,12,10" FontSize="12"
                    TextWrapping="Wrap" AutomationProperties.AutomationId="Status"
                    AutomationProperties.LiveSetting="Polite" />
 
@@ -41,7 +41,7 @@
                     HorizontalAlignment="Left" />
         </DockPanel>
 
-        <Expander x:Name="SourcePanel" DockPanel.Dock="Bottom" Header="Англійський текст" Margin="10,4,12,4">
+        <Expander x:Name="SourcePanel" DockPanel.Dock="Bottom" Header="Змінити англійський текст" Margin="10,4,12,4">
             <TextBox x:Name="SourceText" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="160" MinHeight="60"
                      Padding="6" Margin="0,6,0,0" VerticalScrollBarVisibility="Auto" TextChanged="OnSourceChanged"
                      AutomationProperties.Name="Англійський текст" />
@@ -49,9 +49,16 @@
 
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="12,10,12,6">
-                <TextBox x:Name="Translation" IsReadOnly="True" BorderThickness="0" Padding="0" FontSize="16"
-                         Background="Transparent" TextWrapping="Wrap" AutomationProperties.AutomationId="Translation"
-                         AutomationProperties.Name="Переклад" />
+                <Border x:Name="TranslationPanel" Background="#E8F1FB" BorderBrush="#0F5EA8" BorderThickness="4,0,0,0"
+                        Padding="12,8,12,10" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="Українською" FontSize="12" FontWeight="SemiBold" Foreground="#0F5EA8" />
+                        <TextBox x:Name="Translation" IsReadOnly="True" BorderThickness="0" Padding="0"
+                                 Margin="-2,2,0,0" FontSize="20" Background="Transparent" TextWrapping="Wrap"
+                                 AutomationProperties.AutomationId="Translation"
+                                 AutomationProperties.Name="Переклад" />
+                    </StackPanel>
+                </Border>
                 <ItemsControl x:Name="Expressions" Margin="0,10,0,0" Focusable="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>

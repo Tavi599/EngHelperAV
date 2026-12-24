@@ -79,7 +79,8 @@ try {
     $watch = [System.Diagnostics.Stopwatch]::StartNew()
     $translation = Wait-For 'the translation' {
         $window = Find-Window 'EngHelperAV: переклад'
-        if ($window) { (Find-Part $window 'Translation').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value }
+        $part = if ($window) { Find-Part $window 'Translation' }
+        if ($part) { $part.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value }
     }
     Write-Output "Translated in $($watch.ElapsedMilliseconds) ms: $translation"
     Start-Sleep -Milliseconds 500
