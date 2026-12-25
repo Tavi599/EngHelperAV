@@ -56,6 +56,31 @@ public class PhraseBookTests
         Assert.Contains(expected, string.Join(' ', Book.Find(text).SelectMany(e => e.Meanings).Select(m => m.Translations)));
 
     [Fact]
+    public void Explains_an_expression_and_the_words_inside_of_it()
+    {
+        var found = Book.Find("She gave my brother a hand");
+
+        Assert.Equal(["give someone a hand", "brother"], found.Select(entry => entry.BaseForm));
+        Assert.Equal("допомогти комусь", found[0].Meanings[0].Translations);
+    }
+
+    [Fact]
+    public void Prefers_a_longer_expression_that_starts_later() =>
+        Assert.Contains(Book.Find("They were bored to tears"), entry => entry.BaseForm == "be bored to tears" || entry.BaseForm == "bored to tears");
+
+    [Fact]
+    public void Knows_expressions_of_one_word() => Assert.Single(Book.Find("a far-fetched story"), entry => entry.BaseForm == "far-fetched");
+
+    [Fact]
+    public void Gives_a_definition_when_there_is_no_translation()
+    {
+        var entry = Assert.Single(Book.Find("yawls"));
+
+        Assert.True(entry is { IsExplanation: true, IsExpression: false, BaseForm: "yawl" });
+        Assert.Contains("машинний переклад", entry.Meanings[0].Sense);
+    }
+
+    [Fact]
     public void Lists_a_repeated_word_once() => Assert.Single(Book.Find("graph, graphs"));
 
     [Theory]

@@ -4,6 +4,8 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Dictionary/en-uk.json.gz" LogicalName="en-uk.json.gz" />
+    <EmbeddedResource Include="Dictionary/definitions.json.gz" LogicalName="definitions.json.gz" />
+    <EmbeddedResource Include="Dictionary/expressions.txt" LogicalName="expressions.txt" />
     <InternalsVisibleTo Include="EngHelper.Core.Tests" />
     <PackageReference Include="BergamotTranslatorSharp" Version="0.7.0" />
     <PackageReference Include="FSRS.Core" Version="1.0.7" />
