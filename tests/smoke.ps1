@@ -90,8 +90,9 @@ try {
     if (-not (Find-Part (Find-Window 'EngHelperAV: переклад') 'Words')) { throw 'No variants for the words' }
 
     $save = Find-Part (Find-Window 'EngHelperAV: переклад') 'Words'
-    $button = $save.FindFirst('Descendants', [System.Windows.Automation.PropertyCondition]::new(
-        $uia::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button))
+    $button = $save.FindAll('Descendants', [System.Windows.Automation.PropertyCondition]::new(
+        $uia::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)) |
+        Where-Object { $_.Current.Name.StartsWith('Зберегти') } | Select-Object -First 1
     $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Wait-For 'the word to be saved' { $button.Current.Name -eq 'Уже у словнику' } | Out-Null
 

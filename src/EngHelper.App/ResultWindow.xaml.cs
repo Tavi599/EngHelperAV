@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using EngHelper.Core;
+using EngHelper.Windows;
 
 namespace EngHelper.App;
 
@@ -25,6 +26,7 @@ public partial class ResultWindow : Window
 
     private readonly TranslationService _service;
     private readonly VocabularyStore _store;
+    private readonly Speech _speech;
     private readonly PhraseBook _phraseBook = PhraseBook.Load();
     private readonly Settings _settings;
     private CancellationTokenSource _translation = new();
@@ -32,11 +34,12 @@ public partial class ResultWindow : Window
     private string _translatedText = "";
     private IReadOnlyList<WordEntry> _words = [];
 
-    public ResultWindow(TranslationService service, VocabularyStore store, Settings settings)
+    public ResultWindow(TranslationService service, VocabularyStore store, Speech speech, Settings settings)
     {
         InitializeComponent();
         _service = service;
         _store = store;
+        _speech = speech;
         _settings = settings;
         settings.Changed += ShowMode;
         SizeChanged += (_, _) => MoveToSelection();
@@ -50,6 +53,7 @@ public partial class ResultWindow : Window
         _translation.Cancel();
         if (IsVisible)
         {
+            _speech.Stop();
             Hide();
             _ = DwmFlush();
             _ = DwmFlush();
@@ -272,6 +276,23 @@ public partial class ResultWindow : Window
     }
 
     private async void OnExplain(object sender, RoutedEventArgs e) => await TranslateAsync(useClaude: true);
+
+    private async void OnSay(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await _speech.SayAsync((string)((Button)sender).Tag);
+        }
+        catch (Exception exception)
+        {
+            // Windows reports sound problems with many exception types.
+            ShowStatus(
+                exception is SpeechUnavailableException
+                    ? exception.Message
+                    : $"Не вдалося озвучити: {exception.Message}",
+                isProblem: true);
+        }
+    }
 
     private async void OnSaveRow(object sender, RoutedEventArgs e)
     {

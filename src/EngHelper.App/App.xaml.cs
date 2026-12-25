@@ -53,7 +53,7 @@ public partial class App : Application
         _offline = new OfflineTranslator(model);
         var service = new TranslationService(_offline, new ClaudeCodeTranslator(ClaudeCodeLocator.Find()));
 
-        _result = new ResultWindow(service, _store, _settings);
+        _result = new ResultWindow(service, _store, _speech, _settings);
         _tray = new TrayIcon(_settings);
         _tray.CaptureRequested += () => Capture(_settings.UseClaude);
         _tray.TextRequested += _result.ShowForTyping;

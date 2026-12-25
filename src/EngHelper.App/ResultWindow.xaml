@@ -64,6 +64,9 @@
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Content="Змінити" Click="OnEdit" FontSize="12" Padding="8,1"
                                 ToolTip="Виправити англійський текст" />
+                        <Button x:Name="SayButton" DockPanel.Dock="Right" Content="🔊" Tag="{Binding Text, ElementName=SourceLine}"
+                                Click="OnSay" FontSize="12" Padding="8,1" Margin="0,0,6,0"
+                                ToolTip="Послухати вимову" AutomationProperties.Name="Послухати вимову" />
                         <TextBlock Text="Англійською" Style="{StaticResource Caption}" />
                     </DockPanel>
                     <TextBlock x:Name="SourceLine" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="60"
@@ -138,7 +141,12 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Margin="0,0,0,10">
-                                    <TextBlock Text="{Binding Term}" FontWeight="SemiBold" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Term}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <Button Content="🔊" Tag="{Binding Term}" Click="OnSay" FontSize="11" Padding="6,1"
+                                                Margin="8,0,0,0"
+                                                ToolTip="Послухати вимову" AutomationProperties.Name="Послухати вимову" />
+                                    </StackPanel>
                                     <ItemsControl ItemsSource="{Binding Meanings}" Focusable="False">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>

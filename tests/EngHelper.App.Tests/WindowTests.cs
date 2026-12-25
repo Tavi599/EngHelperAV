@@ -33,7 +33,7 @@ public class WindowTests
         using var speech = new Speech();
         using (var store = new VocabularyStore(Path.Combine(folder, "vocabulary.db")))
         {
-            SaveFromTranslation(store);
+            SaveFromTranslation(store, speech);
             EditInVocabulary(store, speech);
             Repeat(store, speech);
         }
@@ -41,14 +41,14 @@ public class WindowTests
         Directory.Delete(folder, recursive: true);
     });
 
-    private static void SaveFromTranslation(VocabularyStore store)
+    private static void SaveFromTranslation(VocabularyStore store, Speech speech)
     {
         var claude = new TranslationResult("Вона наважилася.", [new("beating around the bush", "говорити натяками") { BaseForm = "beat around the bush" }])
         {
             Variants = [new("Вона нарешті зізналася.", "розмовний стиль")],
         };
         var service = new TranslationService(new Fake(text => new($"[{text}]", [])), new Fake(_ => claude));
-        var window = new ResultWindow(service, store, new Settings());
+        var window = new ResultWindow(service, store, speech, new Settings());
 
         window.ShowBusy(new(200, 200, 300, 40));
         window.ShowText("Graphs of the form", useClaude: false);
@@ -56,11 +56,16 @@ public class WindowTests
         Save(window, "short");
         Assert.Equal(Visibility.Visible, window.SaveAllButton.Visibility);
 
+        // With an English voice it plays, without one it explains how to add one. Neither may stop the program.
+        Assert.Equal("Graphs of the form", window.SayButton.Tag);
+        Click(window.SayButton);
+        Assert.Equal(["graph", "form"], Buttons(window.Words).Where(b => b.Tag is string).Select(b => (string)b.Tag));
+
         window.ShowBusy(new(200, 200, 300, 40));
         window.ShowText(Text, useClaude: false);
         WaitFor(() => window.Translation.Text.Length > 0);
         Assert.Equal(Visibility.Collapsed, window.SaveAllButton.Visibility);
-        Click(Buttons(window.Words).First());
+        Click(SaveButtons(window.Words).First());
         WaitFor(() => store.Search().Count == 1);
         Save(window, "saved");
 
@@ -69,7 +74,7 @@ public class WindowTests
         var context = Assert.Single(store.GetContexts(word.Id));
         Assert.Equal("After months of beating around the bush, she finally told her boss.", context.Sentence);
         Assert.Equal($"[{context.Sentence}]", context.Translation);
-        Assert.False(Buttons(window.Words).First().IsEnabled);
+        Assert.False(SaveButtons(window.Words).First().IsEnabled);
 
         window.ShowText(Text, useClaude: true);
         WaitFor(() => window.Translation.Text == claude.Translation);
@@ -142,6 +147,9 @@ public class WindowTests
         button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
         Pump();
     }
+
+    private static IEnumerable<Button> SaveButtons(DependencyObject parent) =>
+        Buttons(parent).Where(button => button.DataContext is SaveRow);
 
     private static IEnumerable<Button> Buttons(DependencyObject parent)
     {

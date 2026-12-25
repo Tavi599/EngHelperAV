@@ -28,6 +28,8 @@ public sealed class Speech : IDisposable
         _player.Play();
     }
 
+    public void Stop() => _player.Source = null;
+
     public void Dispose()
     {
         _player.Dispose();
