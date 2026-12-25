@@ -1,4 +1,4 @@
-# Uses the installed package the way a person does: presses Alt+Q over a picture with text, draws a frame around it
+# Uses the installed package the way a person does: presses Alt+B over a picture with text, draws a frame around it
 # and reads the translation from the window that appears. It moves the real mouse, so it is meant for CI.
 param([Parameter(Mandatory)][string]$Screenshots)
 
@@ -41,9 +41,9 @@ function Find-Part($window, $id) {
     $window.FindFirst('Descendants', $condition)
 }
 function Press-Capture {
-    $alt = 0x12; $q = 0x51; $up = 2
-    [Native.Input]::keybd_event($alt, 0, 0, 0); [Native.Input]::keybd_event($q, 0, 0, 0)
-    [Native.Input]::keybd_event($q, 0, $up, 0); [Native.Input]::keybd_event($alt, 0, $up, 0)
+    $alt = 0x12; $b = 0x42; $up = 2
+    [Native.Input]::keybd_event($alt, 0, 0, 0); [Native.Input]::keybd_event($b, 0, 0, 0)
+    [Native.Input]::keybd_event($b, 0, $up, 0); [Native.Input]::keybd_event($alt, 0, $up, 0)
     Wait-For 'the selection overlay' { Find-Window 'EngHelperAV: обведіть текст' } | Out-Null
     Start-Sleep -Milliseconds 300
 }

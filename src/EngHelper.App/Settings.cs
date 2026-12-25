@@ -33,7 +33,7 @@ public sealed class Settings
     /// <summary>Off by default: Claude spends the subscription limit.</summary>
     public bool UseClaude { get; set; }
 
-    public Hotkey Capture { get; set; } = new(ModifierKeys.Alt, Key.Q);
+    public Hotkey Capture { get; set; } = new(ModifierKeys.Alt, Key.B);
 
     public Hotkey CaptureWithClaude { get; set; } = new(ModifierKeys.Alt | ModifierKeys.Shift, Key.Q);
 
