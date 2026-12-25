@@ -107,7 +107,8 @@ try {
     if (-not (Get-Process EngHelperAV -ErrorAction Ignore)) { throw 'The app has stopped' }
 }
 finally {
-    # Windows keeps the files of an installed package in its own folder.
-    Get-Content "$env:LOCALAPPDATA\Packages\EngHelperAV_*\LocalCache\Local\EngHelperAV\log.txt" -ErrorAction Ignore
+    # Windows may keep the files of an installed package in its own folder.
+    Get-ChildItem $env:LOCALAPPDATA, "$env:LOCALAPPDATA\Packages\EngHelperAV_*" -Filter log.txt -Recurse -Depth 4 -ErrorAction Ignore |
+        Where-Object FullName -Like '*EngHelperAV*' | Get-Content
     Stop-Process $viewer -ErrorAction Ignore
 }

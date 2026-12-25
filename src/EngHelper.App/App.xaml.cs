@@ -30,6 +30,9 @@ public partial class App : Application
     {
         base.OnStartup(e);
         Log.Write($"Started {Environment.ProcessPath}");
+        // An end without any of these notes means that something else stopped the process.
+        AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Write($"Crashed: {args.ExceptionObject}");
+        SessionEnding += (_, args) => Log.Write($"Windows is closing: {args.ReasonSessionEnding}");
         if (!IsFirstInstance())
         {
             MessageBox.Show("EngHelperAV вже працює. Його значок є в треї, біля годинника.", "EngHelperAV");
@@ -62,7 +65,11 @@ public partial class App : Application
         _tray.LessonRequested += ShowLesson;
         _tray.VocabularyRequested += ShowVocabulary;
         _tray.SettingsRequested += ShowSettings;
-        _tray.ExitRequested += Shutdown;
+        _tray.ExitRequested += () =>
+        {
+            Log.Write("Closed from the tray menu");
+            Shutdown();
+        };
 
         _hotkeys = new GlobalHotkeys();
         var problem = RegisterHotkeys();
@@ -79,6 +86,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        Log.Write("Exit");
         _tray?.Dispose();
         _hotkeys?.Dispose();
         _offline?.Dispose();
