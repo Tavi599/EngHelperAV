@@ -51,7 +51,8 @@ public partial class App : Application
         _speech = new Speech();
         var model = new OfflineModel(OfflineModel.DefaultFolder, _http);
         _offline = new OfflineTranslator(model);
-        var service = new TranslationService(_offline, new ClaudeCodeTranslator(ClaudeCodeLocator.Find()));
+        var service = new TranslationService(
+            new ExpressionTranslator(_offline, ExpressionBook.Load()), new ClaudeCodeTranslator(ClaudeCodeLocator.Find()));
 
         _result = new ResultWindow(service, _store, _speech, _settings);
         _tray = new TrayIcon(_settings);
