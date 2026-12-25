@@ -35,7 +35,7 @@ public sealed class Settings
 
     public Hotkey Capture { get; set; } = new(ModifierKeys.Alt, Key.B);
 
-    public Hotkey CaptureWithClaude { get; set; } = new(ModifierKeys.Alt | ModifierKeys.Shift, Key.Q);
+    public Hotkey CaptureWithClaude { get; set; } = new(ModifierKeys.Alt | ModifierKeys.Shift, Key.B);
 
     /// <summary>Once a day, when there are words to repeat. Off until the user asks for it.</summary>
     public bool Remind { get; set; }
