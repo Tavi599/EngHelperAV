@@ -29,6 +29,7 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        Log.Write($"Started {Environment.ProcessPath}");
         if (!IsFirstInstance())
         {
             MessageBox.Show("EngHelperAV вже працює. Його значок є в треї, біля годинника.", "EngHelperAV");
@@ -215,6 +216,7 @@ public partial class App : Application
     {
         if (_selecting)
         {
+            Log.Write("Ignored: a selection is already open");
             return;
         }
 
@@ -223,12 +225,14 @@ public partial class App : Application
         {
             _result.HideNow();
             using var screen = ScreenCapture.TakeAll();
+            Log.Write($"Screen captured: {screen.Bounds}");
             Rectangle? selected;
             using (var overlay = new SelectionOverlay(screen))
             {
                 selected = overlay.SelectArea();
             }
 
+            Log.Write(selected is null ? "Selection cancelled" : $"Selected {selected.Value.Size}");
             if (selected is not { } area)
             {
                 return;
@@ -238,11 +242,13 @@ public partial class App : Application
             using var image = screen.Crop(area);
             _ocr ??= new WindowsOcr();
             var text = await _ocr.RecognizeAsync(image);
+            Log.Write($"Recognized {text.Length} characters");
             _result.ShowText(text, useClaude);
         }
         catch (Exception e)
         {
             // Screen capture and the Windows recognizer report problems with many exception types.
+            Log.Write($"Failed: {e.GetType().Name} {e.HResult:X8} {e.Message}");
             _result.ShowProblem(e is OcrUnavailableException ? e.Message : $"Не вдалося розпізнати текст: {e.Message}");
         }
         finally

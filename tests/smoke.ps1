@@ -40,10 +40,13 @@ function Find-Part($window, $id) {
     $condition = [System.Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty, $id)
     $window.FindFirst('Descendants', $condition)
 }
-function Press-Capture {
-    $alt = 0x12; $b = 0x42; $up = 2
+function Press-Capture([switch]$RightAlt) {
+    $alt = 0x12; $b = 0x42; $up = 2; $control = 0x11
+    # This is what Windows makes of the right Alt with the Ukrainian layout.
+    if ($RightAlt) { [Native.Input]::keybd_event($control, 0, 0, 0) }
     [Native.Input]::keybd_event($alt, 0, 0, 0); [Native.Input]::keybd_event($b, 0, 0, 0)
     [Native.Input]::keybd_event($b, 0, $up, 0); [Native.Input]::keybd_event($alt, 0, $up, 0)
+    if ($RightAlt) { [Native.Input]::keybd_event($control, 0, $up, 0) }
     Wait-For 'the selection overlay' { Find-Window 'EngHelperAV: обведіть текст' } | Out-Null
     Start-Sleep -Milliseconds 300
 }
@@ -97,12 +100,14 @@ try {
     Wait-For 'the word to be saved' { $button.Current.Name -eq 'Уже у словнику' } | Out-Null
 
     # The next capture must not contain the window from the previous one, and Escape must cancel it.
-    Press-Capture
+    Press-Capture -RightAlt
     if (Find-Window 'EngHelperAV: переклад') { throw 'The previous translation is still on the screen' }
     [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
     Wait-For 'the overlay to close' { -not (Find-Window 'EngHelperAV: обведіть текст') } | Out-Null
     if (-not (Get-Process EngHelperAV -ErrorAction Ignore)) { throw 'The app has stopped' }
 }
 finally {
+    # Windows keeps the files of an installed package in its own folder.
+    Get-Content "$env:LOCALAPPDATA\Packages\EngHelperAV_*\LocalCache\Local\EngHelperAV\log.txt" -ErrorAction Ignore
     Stop-Process $viewer -ErrorAction Ignore
 }

@@ -55,6 +55,7 @@ public sealed partial class SelectionOverlay : Form
         Bounds = _screen.Bounds;
         SetForegroundWindow(Handle);
         Activate();
+        Log.Write($"Selection opened: {Bounds}, in front: {GetForegroundWindow() == Handle}");
     }
 
     protected override void WndProc(ref Message m)
@@ -153,6 +154,9 @@ public sealed partial class SelectionOverlay : Form
         graphics.FillRectangle(shade, 0, 0, image.Width, image.Height);
         return dimmed;
     }
+
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr GetForegroundWindow();
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
